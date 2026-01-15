@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANTON TOUR | 大班旅遊 - Elite GBA Bespoke</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --pan-blue: #003366; --pan-red: #E60012; }
+        .gallery-card { cursor: pointer; transition: all 0.3s ease; border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); height: 100%; display: flex; flex-direction: column; }
+        .gallery-card:hover { transform: translateY(-8px); border: 2px solid var(--pan-red); }
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(15px); }
+        .modal-content { background: white; margin: 2vh auto; width: 95%; max-width: 1000px; border-radius: 32px; position: relative; animation: slideUp 0.4s ease-out; max-height: 95vh; overflow: hidden; display: flex; flex-direction: column; }
+        @keyframes slideUp { from {transform: translateY(50px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+        .modal-body { display: flex; flex-direction: column; height: 100%; overflow-y: auto; }
+        @media (min-width: 768px) { .modal-body { flex-direction: row; } }
+        .modal-img-side { width: 100%; background: #eee; min-height: 250px; position: relative; }
+        @media (min-width: 768px) { .modal-img-side { width: 40%; min-height: 100%; } }
+        .modal-img-side img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+        .modal-text-side { width: 100%; padding: 30px; }
+        @media (min-width: 768px) { .modal-text-side { width: 60%; padding: 40px; } }
+        .detail-item { border-left: 5px solid var(--pan-red); padding-left: 20px; margin-bottom: 25px; }
+        .item-title { font-weight: 800; color: var(--pan-blue); font-size: 1.1rem; margin-bottom: 2px; text-transform: uppercase; }
+        .item-title-cn { color: var(--pan-red); font-size: 0.95rem; font-weight: bold; margin-bottom: 8px; }
+        .item-desc { font-size: 0.88rem; color: #4b5563; line-height: 1.6; }
+        .item-desc-cn { font-size: 0.85rem; color: #64748b; margin-top: 4px; border-top: 1px solid #f1f5f9; padding-top: 4px; }
+        .qr-modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+    </style>
+</head>
+<body class="bg-white font-sans text-gray-800 leading-relaxed">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50 p-4 border-b-4 border-red-600 flex justify-between items-center px-8">
+        <div class="flex items-center space-x-2">
+            <div class="bg-blue-900 text-white px-3 py-1 font-bold italic text-2xl uppercase tracking-tighter">Canton Tour</div>
+            <span class="text-blue-900 font-bold text-xl border-l-2 border-gray-300 pl-3">大班旅遊</span>
+        </div>
+        <a href="https://wa.me/8618024265893" class="bg-red-600 text-white px-6 py-2 rounded-full font-bold shadow-lg hover:scale-105 transition uppercase text-xs tracking-widest">WhatsApp Now</a>
+    </nav>
+
+    <header class="py-20 bg-blue-900 text-white text-center">
+        <h1 class="text-4xl md:text-6xl font-black mb-4 uppercase tracking-tighter px-4 italic">The Ultimate Canton Guide</h1>
+        <h2 class="text-2xl md:text-3xl font-bold mb-6 text-red-500 italic">大湾区高端定制游指南</h2>
+        <p class="text-lg opacity-80 max-w-2xl mx-auto px-6 font-light italic">"Elite Bespoke Experiences Across the Greater Bay Area."</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-16 px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="gallery-card" onclick="openModal('bespoke', 'tour_vip.jpg')"><img src="tour_vip.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Private Bespoke<p class="text-xs text-red-600 mt-1 uppercase italic">私人定制專屬</p></div></div>
+        <div class="gallery-card" onclick="openModal('food', 'tour6.jpg')"><img src="tour6.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Foodie Tour<p class="text-xs text-red-600 mt-1 uppercase italic">廣東美食探索</p></div></div>
+        <div class="gallery-card" onclick="openModal('skyline', 'tour5.jpg')"><img src="tour5.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Skyline Night<p class="text-xs text-red-600 mt-1 uppercase italic">雲端廣州夜景</p></div></div>
+        <div class="gallery-card" onclick="openModal('bridge', 'tour2.jpg')"><img src="tour2.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Mega Bridge<p class="text-xs text-red-600 mt-1 uppercase italic">灣區奇蹟大橋</p></div></div>
+        <div class="gallery-card" onclick="openModal('heritage', 'tour3.jpg')"><img src="tour3.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">UNESCO Heritage<p class="text-xs text-red-600 mt-1 uppercase italic">世遺開平碉樓</p></div></div>
+        <div class="gallery-card" onclick="openModal('culture', 'tour4.jpg')"><img src="tour4.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Kung Fu Spirit<p class="text-xs text-red-600 mt-1 uppercase italic">禪城功夫精神</p></div></div>
+        <div class="gallery-card" onclick="openModal('shunde', 'tour7.jpg')"><img src="tour7.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-blue-900 uppercase italic">Shunde Gastro<p class="text-xs text-red-600 mt-1 uppercase italic">尋味順德美食</p></div></div>
+        <div class="gallery-card border-t-4 border-red-600 shadow-lg" onclick="openModal('shopping', 'tour8.jpg')"><img src="tour8.jpg" class="w-full aspect-video object-cover"><div class="p-6 text-center font-bold text-red-600 uppercase italic">Elite Shopping<p class="text-xs text-blue-900 font-bold mt-1 uppercase italic">廣州潮流購物</p></div></div>
+    </main>
+
+    <section class="bg-blue-950 py-20 px-6 text-center text-white border-t-4 border-red-600">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-2xl font-black uppercase tracking-widest mb-12 italic">Our Core Guarantees | 三大专业保障</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="p-8 border border-blue-800 rounded-3xl bg-blue-900/50">
+                    <div class="text-4xl font-black italic mb-4 text-red-500">100%</div>
+                    <h3 class="font-bold uppercase tracking-widest text-sm mb-2 italic">Bespoke Design</h3>
+                    <p class="text-blue-100 text-xs italic">Tailor-made to your lifestyle.<br>完全按需定制行程</p>
+                </div>
+                <div class="p-8 border border-blue-800 rounded-3xl bg-blue-900/50">
+                    <div class="text-4xl font-black italic mb-4 text-red-500">DEEP</div>
+                    <h3 class="font-bold uppercase tracking-widest text-sm mb-2 italic">Local Roots</h3>
+                    <p class="text-blue-100 text-xs italic">Access hidden GBA gems.<br>挖掘地道隐世资源</p>
+                </div>
+                <div class="p-8 border border-blue-800 rounded-3xl bg-blue-900/50">
+                    <div class="text-4xl font-black italic mb-4 text-red-500">ELITE</div>
+                    <h3 class="font-bold uppercase tracking-widest text-sm mb-2 italic">Service</h3>
+                    <p class="text-blue-100 text-xs italic">Luxury fleet & fixers.<br>豪华车队与精英管家</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="infoModal" class="modal" onclick="closeModal()">
+        <div class="modal-content shadow-2xl" onclick="event.stopPropagation()">
+            <span class="absolute top-6 right-8 text-4xl cursor-pointer text-gray-400 hover:text-red-600 z-50" onclick="closeModal()">&times;</span>
+            <div class="modal-body">
+                <div class="modal-img-side"><img id="modalImg" src=""></div>
+                <div class="modal-text-side">
+                    <div id="modalBody"></div>
+                    <div class="mt-8 pt-8 border-t flex flex-wrap gap-4">
+                        <a href="https://wa.me/8618024265893" class="bg-blue-900 text-white px-8 py-3 rounded-xl font-bold uppercase text-xs">WhatsApp</a>
+                        <button onclick="showQR()" class="border-2 border-blue-900 text-blue-900 px-8 py-3 rounded-xl font-bold uppercase text-xs">WeChat QR</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="qrModal" class="qr-modal" onclick="this.style.display='none'">
+        <div class="bg-white p-6 rounded-3xl text-center shadow-2xl"><img src="wechat_qr.jpg" class="w-64 h-64 rounded-xl mb-4"><p class="font-bold text-blue-900">Scan WeChat QR</p><p class="text-xs text-gray-400 mt-1 font-bold italic">ID: AlexPanTrvl</p></div>
+    </div>
+
+    <footer class="bg-white py-20 text-center border-t border-gray-100">
+        <div class="max-w-xl mx-auto px-6 bg-gray-50 p-10 rounded-[40px] border border-gray-200 shadow-inner">
+            <h3 class="text-3xl font-black text-gray-900 italic mb-2 tracking-tighter uppercase">ALEX PAN</h3>
+            <p class="text-red-600 font-black tracking-widest text-xs mb-6 uppercase">Director | 总监</p>
+            <div class="h-[1px] w-12 bg-gray-300 mx-auto mb-6"></div>
+            <a href="tel:+8618024265893" class="text-blue-900 font-black text-3xl tracking-tighter block mb-2 italic tracking-widest">+86 180 2426 5893</a>
+            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest italic tracking-tighter">Zhongshan Youth Intl' Travel Service</p>
+        </div>
+    </footer>
+
+    <script>
+        const tourData = {
+            'bespoke': `<h2 class="text-2xl font-black text-red-600 mb-6 italic uppercase">Private Bespoke Service</h2>
+                <div class="detail-item"><h4 class="item-title">Custom Design</h4><div class="item-title-cn">1对1深度定制</div><p class="item-desc">Itinerary designed from scratch for business or photography.</p><p class="item-desc-cn">为您量身定制专属路线，满足商务或摄影需求。</p></div>
+                <div class="detail-item"><h4 class="item-title">Luxury MPV</h4><div class="item-title-cn">豪华公务车服务</div><p class="item-desc">Premium Alphard/Vellfire fleet with professional drivers.</p><p class="item-desc-cn">提供埃尔法/威尔法级车队，确保隐私舒适。</p></div>
+                <div class="detail-item"><h4 class="item-title">Bilingual Liaison</h4><div class="item-title-cn">双语全能管家</div><p class="item-desc">High-level liaison for business and cultural bridge.</p><p class="item-desc-cn">资深英语协调官，为您对接本地高阶资源。</p></div>
+                <div class="detail-item"><h4 class="item-title">Flexibility</h4><div class="item-title-cn">极致灵活出行</div><p class="item-desc">No rigid schedules, only your pace and interests.</p><p class="item-desc-cn">拒绝死板跟团，行程随您的心情与节奏调整。</p></div>`,
+            
+            'food': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase italic">Culinary Masterclass</h2>
+                <div class="detail-item"><h4 class="item-title">Roast Goose</h4><div class="item-title-cn">荔枝木烧鹅</div><p class="item-desc">Glass-skin texture, served within 15 mins of leaving kiln.</p><p class="item-desc-cn">品尝皮脆如玻璃的木炭烧鹅，坚持出炉15分钟内上桌。</p></div>
+                <div class="detail-item"><h4 class="item-title">Private Kitchens</h4><div class="item-title-cn">老屋私房菜</div><p class="item-desc">Dine in 100-year-old mansions with seasonal menus.</p><p class="item-desc-cn">在具有百年历史的名宅中享用定制级粤菜。</p></div>
+                <div class="detail-item"><h4 class="item-title">Estuary Seafood</h4><div class="item-title-cn">崖口咸淡水海鲜</div><p class="item-desc">Fresh catch and giant wontons by golden rice paddies.</p><p class="item-desc-cn">咸淡水交汇处的鲜美海捕，体验著名的崖口大云吞。</p></div>
+                <div class="detail-item"><h4 class="item-title">Dim Sum Yum Cha</h4><div class="item-title-cn">经典早茶文化</div><p class="item-desc">VIP seating at historic teahouses for authentic dim sum.</p><p class="item-desc-cn">在历史名店尊享VIP席位，体验最正宗的广式早茶。</p></div>`,
+
+            'skyline': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase">CBD Skyline Experience</h2>
+                <div class="detail-item"><h4 class="item-title">Canton Tower VIP</h4><div class="item-title-cn">广州塔VIP登顶</div><p class="item-desc">Skip lines for 450m deck. Best timed for sunset shots.</p><p class="item-desc-cn">尊享免排队直达高空，拍摄最佳“蓝调时刻”大片。</p></div>
+                <div class="detail-item"><h4 class="item-title">Luxury Cruise</h4><div class="item-title-cn">珠江私人游船</div><p class="item-desc">Private yachts past the Opera House and skyscrapers.</p><p class="item-desc-cn">在私人游艇上巡游珠江，穿梭于摩天大楼森林。</p></div>
+                <div class="detail-item"><h4 class="item-title">Rooftop Lounge</h4><div class="item-title-cn">云端顶级露台</div><p class="item-desc">Access to the CBD's most exclusive skyline lounges.</p><p class="item-desc-cn">进入CBD最顶级的云端露台，饱览城市繁华。</p></div>
+                <div class="detail-item"><h4 class="item-title">City Lights Walk</h4><div class="item-title-cn">花城汇灯光漫步</div><p class="item-desc">Guided night walk through GZ's modern heartbeat.</p><p class="item-desc-cn">带领您在广州的中轴线，感受现代化的震撼心跳。</p></div>`,
+
+            'bridge': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase">Mega Bridge Marvel</h2>
+                <div class="detail-item"><h4 class="item-title">Shen-Zhong Link</h4><div class="item-title-cn">深中通道：跨海奇迹</div><p class="item-desc">Witness the 24km wonder linking SZ & ZS in 30 mins.</p><p class="item-desc-cn">亲历跨越伶仃洋的世界级工程，见证中国基建实力。</p></div>
+                <div class="detail-item"><h4 class="item-title">Sunset Drive</h4><div class="item-title-cn">海上跨桥落日</div><p class="item-desc">360-degree sea views from the bridge's highest point.</p><p class="item-desc-cn">在大桥高点捕捉沉入伶仃洋的海上绝美落日。</p></div>
+                <div class="detail-item"><h4 class="item-title">Tech Innovation</h4><div class="item-title-cn">超级工程揭秘</div><p class="item-desc">Learn about the futuristic underwater tunnel tech.</p><p class="item-desc-cn">带您了解这座超级工程背后的海底沉管技术。</p></div>
+                <div class="detail-item"><h4 class="item-title">GBA Heartbeat</h4><div class="item-title-cn">大湾区核心动脉</div><p class="item-desc">Linking SZ and ZS, the core pulse of GBA growth.</p><p class="item-desc-cn">30分钟连通两地，亲历大湾区协同发展的加速跳动。</p></div>`,
+
+            'heritage': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase">UNESCO Heritage</h2>
+                <div class="detail-item"><h4 class="item-title">Kaiping Diaolou</h4><div class="item-title-cn">开平碉楼：田野城堡</div><p class="item-desc">100-year-old towers blending Roman and Chinese styles.</p><p class="item-desc-cn">寻访田野间的百年“城堡”，领略建筑美学。</p></div>
+                <div class="detail-item"><h4 class="item-title">Chikan Old Town</h4><div class="item-title-cn">赤坎古镇：骑楼复兴</div><p class="item-desc">Largest arcade complex, a stunning living museum.</p><p class="item-desc-cn">漫步赤坎，探索超大规模民国骑楼建筑群。</p></div>
+                <div class="detail-item"><h4 class="item-title">Overseas History</h4><div class="item-title-cn">侨乡史诗背影</div><p class="item-desc">Explore the deep history of Chinese migration heritage.</p><p class="item-desc-cn">深入了解华侨先辈在异国打拼并回馈家乡的历史。</p></div>
+                <div class="detail-item"><h4 class="item-title">Scenic Villages</h4><div class="item-title-cn">水乡古村落</div><p class="item-desc">Walk through Zili or Ma-Xiang for authentic scenery.</p><p class="item-desc-cn">走进自力村或马降龙，漫步在如画的古村落中。</p></div>`,
+
+            'culture': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase">Kung Fu Spirit</h2>
+                <div class="detail-item"><h4 class="item-title">Lion Dance</h4><div class="item-title-cn">佛山醒狮表演</div><p class="item-desc">VIP seating for acrobatic shows at Ancestral Temple.</p><p class="item-desc-cn">在祖庙尊享VIP席位观看震撼的高桩醒狮表演。</p></div>
+                <div class="detail-item"><h4 class="item-title">Wing Chun Hall</h4><div class="item-title-cn">咏春：一代宗师</div><p class="item-desc">Explore the philosophy of Ip Man and Bruce Lee.</p><p class="item-desc-cn">探访咏春发源地，深入了解叶问与李小龙的武学。</p></div>
+                <div class="detail-item"><h4 class="item-title">Ancient Kiln</h4><div class="item-title-cn">南风古灶</div><p class="item-desc">Touch history at a 500-year-old kiln still in use.</p><p class="item-desc-cn">在燃烧了五百年的古灶旁，体验非遗石湾陶艺。</p></div>
+                <div class="detail-item"><h4 class="item-title">Lingnan Garden</h4><div class="item-title-cn">梁园：岭南园林</div><p class="item-desc">Exquisite architecture and classical courtyard beauty.</p><p class="item-desc-cn">漫步梁园，领略岭南园林的精巧与古建筑之美。</p></div>`,
+
+            'shunde': `<h2 class="text-2xl font-black text-blue-900 mb-6 uppercase italic">Shunde: Food Capital</h2>
+                <div class="detail-item"><h4 class="item-title">Double Skin Milk</h4><div class="item-title-cn">双皮奶：非遗甜品</div><p class="item-desc">Authentic buffalo milk custard with velvety texture.</p><p class="item-desc-cn">品尝醇厚细腻的水牛奶双皮奶，感受百年传承。</p></div>
+                <div class="detail-item"><h4 class="item-title">Raw Fish Art</h4><div class="item-title-cn">顺德鱼生：极致鲜味</div><p class="item-desc">Paper-thin fish slices with 20+ seasonings.</p><p class="item-desc-cn">品味粤菜源头，体验薄如蝉翼鱼生的爆裂口感。</p></div>
+                <div class="detail-item"><h4 class="item-title">Fish Chowder</h4><div class="item-title-cn">拆鱼羹：非遗名菜</div><p class="item-desc">A complex soup made from hand-shredded fish.</p><p class="item-desc-cn">极其考究的传统名菜，每一口都是匠心体现。</p></div>
+                <div class="detail-item"><h4 class="item-title">Mulberry Ponds</h4><div class="item-title-cn">桑基鱼塘：水乡记忆</div><p class="item-desc">Explore ancient eco-wisdom in Leliu or Lunjiao.</p><p class="item-desc-cn">深入勒流或伦教，探访水乡生态与地道农家味。</p></div>`,
+
+            'shopping': `
+                <h2 class="text-2xl font-black text-red-600 mb-6 italic uppercase">Elite Shopping Guide</h2>
+                <div class="detail-item"><h4 class="item-title">Beijing Road</h4><div class="item-title-cn">北京路：千年商都</div><p class="item-desc">Walk over ancient road relics at GZ's iconic street.</p><p class="item-desc-cn">在千年古道遗址上漫步，体验老字号与现代潮牌。</p></div>
+                <div class="detail-item"><h4 class="item-title">Jindu Hub</h4><div class="item-title-cn">金都站西：外贸圣地</div><p class="item-desc">Explore GZ's fashion export and trendy apparel.</p><p class="item-desc-cn">深入服装核心圈，搜罗高品质潮流服饰与外贸货。</p></div>
+                <div class="detail-item"><h4 class="item-title">Luxury Malls</h4><div class="item-title-cn">太古汇与K11</div><p class="item-desc">Personal shopping at GZ's premier luxury art malls.</p><p class="item-desc-cn">在顶级艺术商场尊享购物，协助退税与品牌预约。</p></div>
+                <div class="detail-item"><h4 class="item-title">Tea Markets</h4><div class="item-title-cn">芳村茶叶：全球源头</div><p class="item-desc">Navigate the world's largest tea wholesale hub.</p><p class="item-desc-cn">前往芳村挑选源头名茶，直接对话资深茶商。</p></div>`
+        };
+
+        function openModal(type, imgSrc) {
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalBody').innerHTML = tourData[type];
+            document.getElementById('infoModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() { document.getElementById('infoModal').style.display = 'none'; document.body.style.overflow = 'auto'; }
+        function showQR() { document.getElementById('qrModal').style.display = 'flex'; }
+    </script>
+</body>
+</html>
